@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b65">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>JIREH LECTURE – Les Petits Génies de l’Informatique</title>
+<style>
+:root{--navy:#123b65;--teal:#087e8b;--orange:#e87935;--paper:#f4f7fb;--ink:#1f2937}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#123b65,#087e8b);color:white;padding:24px 18px 28px;text-align:center}
+header .school{font-size:.82rem;letter-spacing:.12em;font-weight:800;opacity:.9}
+header h1{font-size:clamp(1.5rem,5vw,2.25rem);margin:9px 0 4px}
+header p{margin:0;opacity:.9}
+main{max-width:900px;margin:18px auto;padding:0 14px 40px}
+.panel{background:white;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 18px #16324f12}
+.eyebrow{font-size:.76rem;color:var(--teal);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+h2{color:var(--navy);font-size:1.25rem;margin:6px 0 10px}
+select,button,input,textarea{font:inherit}
+select{width:100%;padding:12px;border:1px solid #ccd6e2;border-radius:12px;background:white}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+button{border:0;border-radius:12px;padding:12px 10px;font-weight:750;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{background:var(--teal);color:white}.dark{background:var(--navy);color:white}.soft{background:#e9f1f7;color:var(--navy)}.orange{background:#fff0e5;color:#9b4616}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+label{display:block;font-size:.88rem;font-weight:700;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.status{background:#edf7f7;color:#075b62;border-radius:12px;padding:10px 12px;margin-top:12px;font-size:.9rem}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.tabs button{padding:8px 11px;background:#edf2f7;color:#334155;font-size:.85rem}
+.tabs button.active{background:var(--navy);color:white}
+.content{line-height:1.65;white-space:pre-wrap}
+.dialogue{border-left:4px solid var(--teal);padding:9px 12px;margin:10px 0;background:#f4fafb;border-radius:0 10px 10px 0}
+.speaker{font-weight:800;color:var(--teal);display:block}
+li{margin:7px 0}.q{padding:10px;background:#f7f9fc;border-radius:10px;margin:8px 0}
+footer{text-align:center;color:#64748b;font-size:.85rem;padding:15px}
+@media(max-width:560px){.controls{grid-template-columns:repeat(2,1fr)}.settings{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="school">ÉCOLE MAMAN JEANNETTE présente</div>
+ <h1>JIREH LECTURE</h1>
+ <p>Les Petits Génies de l’Informatique · Avec le maître Vivien</p>
+</header>
+<main>
+ <section class="panel">
+  <div class="eyebrow">Ma bibliothèque de cours</div>
+  <h2>Choisis ton épisode</h2>
+  <select id="episodeSelect" aria-label="Choisir un épisode"></select>
+  <div class="controls">
+   <button class="soft" id="prevBtn">◀ Précédent</button>
+   <button class="primary" id="playBtn">▶ Écouter</button>
+   <button class="soft" id="pauseBtn">Ⅱ Pause</button>
+   <button class="dark" id="stopBtn">■ Arrêter</button>
+  </div>
+  <div class="controls">
+   <button class="soft" id="dialogueBtn">🎭 Dialogue seul</button>
+   <button class="soft" id="lessonBtn">📘 Leçon seule</button>
+   <button class="orange" id="nextBtn">Suivant ▶</button>
+   <button class="soft" id="repeatBtn">↻ Réécouter</button>
+  </div>
+  <div class="settings">
+   <div><label for="voiceSelect">Voix générale (leçons)</label><select id="voiceSelect"><option>Chargement des voix…</option></select></div>
+   <div><label for="speed">Vitesse : <span id="speedValue">0,9×</span></label><input id="speed" type="range" min="0.65" max="1.25" value="0.9" step="0.05"></div>
+  </div>
+  <div class="settings" style="margin-top:10px">
+   <div><label for="teacherVoice">Maître Vivien</label><select id="teacherVoice"><option value="">Même voix générale</option></select></div>
+   <div><label for="aminaVoice">Amina (petite fille)</label><select id="aminaVoice"><option value="">Même voix générale</option></select></div>
+   <div><label for="kevinVoice">Kévin (garçon)</label><select id="kevinVoice"><option value="">Même voix générale</option></select></div>
+  </div>
+  <p class="content" style="font-size:.9rem">Pour différencier les personnages, choisis des voix françaises différentes si ton téléphone en propose. La voix d'enfant et le clonage de ta voix nécessitent des voix compatibles supplémentaires.</p>
+  <div class="status" id="status" role="status">Prêt à écouter. Appuie sur « Écouter ».</div>
+ </section>
+ <section class="panel">
+  <div class="eyebrow" id="episodeNumber">Épisode 1 sur 12</div>
+  <h2 id="episodeTitle"></h2>
+  <p id="aim" class="content"></p>
+  <div class="tabs" id="tabs"></div>
+  <div id="episodeContent" class="content"></div>
+ </section>
+ <section class="panel" id="addLessonPanel">
+  <div class="eyebrow">Faire grandir la bibliothèque</div>
+  <h2>Ajouter une nouvelle leçon</h2>
+  <p class="content">Le maître peut ajouter une leçon personnelle. Elle sera conservée sur cet appareil.</p>
+  <label for="newLessonTitle">Titre de la leçon</label>
+  <input id="newLessonTitle" type="text" placeholder="Ex. Découvrir PowerPoint" style="width:100%;padding:12px;border:1px solid #ccd6e2;border-radius:12px">
+  <label for="newLessonText" style="margin-top:12px">Texte à lire</label>
+  <textarea id="newLessonText" rows="4" placeholder="Écris ou colle ici le texte de la leçon…" style="width:100%;padding:12px;border:1px solid #ccd6e2;border-radius:12px;font:inherit;border-radius:12px"></textarea>
+  <div class="controls" style="grid-template-columns:1fr 1fr">
+    <button class="primary" id="addLessonBtn">＋ Ajouter la leçon</button>
+    <button class="soft" id="removeCustomBtn">Supprimer la leçon ajoutée</button>
+  </div>
+  <div class="status" id="customStatus">Les 12 épisodes du livret sont déjà inclus.</div>
+</section>
+<section class="panel">
+  <div class="eyebrow">Conseil aux élèves</div>
+  <p class="content">Écoute attentivement, répète les mots nouveaux et réalise les activités avec l’autorisation du maître. Prends soin du matériel informatique !</p>
+ </section>
+</main>
+<footer>JIREH LECTURE • École Maman Jeannette • Avec le maître Vivien</footer>
+<script>
+const episodes = [{"title": "Épisode 1 — À la découverte de l’ordinateur", "aim": "Comprendre ce qu’est un ordinateur et à quoi il sert.", "dialogue": [{"speaker": "Kévin", "line": "Maître Vivien, qu’est-ce que cette machine ?"}, {"speaker": "Maître Vivien", "line": "C’est un ordinateur. Il nous aide à écrire, calculer, dessiner, apprendre et communiquer."}, {"speaker": "Amina", "line": "Est-ce qu’il peut faire tout seul mes devoirs ?"}, {"speaker": "Maître Vivien", "line": "Il peut nous aider, mais c’est à nous de réfléchir et de vérifier notre travail."}], "lesson": ["Un ordinateur est une machine électronique qui reçoit des informations, les traite et produit un résultat.", "Il peut servir à écrire un texte, faire des calculs, dessiner, écouter de la musique, regarder des vidéos éducatives et rechercher des informations.", "L’ordinateur ne remplace pas l’intelligence humaine : il est un outil de travail."], "practice": ["Observer un ordinateur de la classe.", "Citer trois activités que l’on peut réaliser avec lui.", "Dire une règle à respecter avant de toucher au matériel."], "questions": ["Qu’est-ce qu’un ordinateur ?\nRéponse : ........................................................................................................", "Cite deux choses que l’on peut faire avec un ordinateur.\nRéponse : ........................................................................................................", "Pourquoi faut-il prendre soin du matériel ?\nRéponse : ........................................................................................................"], "challenge": "Dessine un ordinateur et indique une activité que tu aimerais apprendre à faire avec lui.", "vocab": "Ordinateur : appareil électronique qui traite des informations."}, {"title": "Épisode 2 — Les différentes parties de l’ordinateur", "aim": "Identifier les principaux éléments d’un ordinateur de bureau.", "dialogue": [{"speaker": "Amina", "line": "Maître Vivien, pourquoi l’ordinateur a-t-il plusieurs éléments ?"}, {"speaker": "Maître Vivien", "line": "Chaque élément a un rôle. Ensemble, ils nous permettent de travailler."}, {"speaker": "Kévin", "line": "Et cette petite boîte sous la table ?"}, {"speaker": "Maître Vivien", "line": "C’est l’unité centrale : elle contient des composants qui exécutent les instructions."}], "lesson": ["L’écran affiche les textes, images et résultats.", "Le clavier sert à saisir des lettres, des chiffres et des commandes.", "La souris permet de déplacer le pointeur, cliquer et sélectionner.", "L’unité centrale contient les composants qui traitent les informations (sur un ordinateur de bureau classique).", "Les haut-parleurs diffusent le son ; l’imprimante imprime sur papier ; la webcam et le microphone permettent l’image et la voix."], "practice": ["Montrer l’écran, le clavier, la souris et l’unité centrale.", "Associer chaque élément à son rôle.", "Repérer les haut-parleurs ou l’imprimante s’ils sont disponibles."], "questions": ["Quel élément affiche les informations ?\nRéponse : ........................................................................................................", "À quoi sert le clavier ?\nRéponse : ........................................................................................................", "Quel élément permet de déplacer le pointeur ?\nRéponse : ........................................................................................................"], "challenge": "Relie chaque élément de l’ordinateur à sa fonction dans ton cahier.", "vocab": "Écran : affiche les informations. Clavier : saisit du texte. Souris : pointe et sélectionne. Unité centrale : contient les composants de traitement."}, {"title": "Épisode 3 — Le clavier et ses différentes touches", "aim": "Reconnaître quelques touches essentielles du clavier.", "dialogue": [{"speaker": "Kévin", "line": "Maître Vivien, à quoi sert cette grande touche ?"}, {"speaker": "Maître Vivien", "line": "C’est la touche Entrée. Elle permet souvent de passer à la ligne ou de valider une action."}, {"speaker": "Amina", "line": "Et la barre tout en bas ?"}, {"speaker": "Maître Vivien", "line": "C’est la barre Espace : elle crée un espace entre les mots."}], "lesson": ["Les touches alphabétiques servent à écrire les lettres ; les touches numériques servent à saisir les chiffres.", "Espace ajoute un espace entre les mots.", "Entrée passe à la ligne ou valide une commande selon le logiciel.", "Retour arrière (Backspace) efface le caractère situé à gauche du curseur ; Suppr efface souvent celui situé à droite ou l’élément sélectionné.", "Maj (Shift) permet d’écrire une majuscule temporaire ou d’accéder au symbole supérieur ; Verr. Maj active les majuscules.", "Les flèches déplacent le curseur ; Échap (Esc) permet souvent d’annuler ou de fermer un menu."], "practice": ["Trouver les touches Espace, Entrée, Retour arrière et Maj.", "Écrire son prénom, puis son nom.", "Corriger une faute avec Retour arrière."], "questions": ["À quoi sert la touche Espace ?\nRéponse : ........................................................................................................", "Quelle touche permet souvent de passer à la ligne ?\nRéponse : ........................................................................................................", "Quelle touche efface le caractère à gauche du curseur ?\nRéponse : ........................................................................................................"], "challenge": "Écris ton prénom, ton nom et une phrase courte en utilisant la majuscule et le point.", "vocab": "Espace : sépare les mots. Entrée : passe à la ligne ou valide. Retour arrière : efface à gauche du curseur."}, {"title": "Épisode 4 — La souris et ses fonctions", "aim": "Utiliser la souris pour pointer, cliquer et faire défiler.", "dialogue": [{"speaker": "Amina", "line": "Le pointeur bouge quand je déplace la souris !"}, {"speaker": "Maître Vivien", "line": "Exactement. La souris permet de montrer un élément à l’écran."}, {"speaker": "Kévin", "line": "Et si je clique deux fois ?"}, {"speaker": "Maître Vivien", "line": "Un double-clic rapide permet souvent d’ouvrir un fichier ou un dossier."}], "lesson": ["Le clic gauche sélectionne un élément ou active un bouton.", "Le double-clic gauche, effectué rapidement, ouvre souvent un fichier ou un dossier.", "Le clic droit ouvre généralement un menu d’options.", "La molette fait défiler une page vers le haut ou vers le bas.", "Pour déplacer la souris, on la fait glisser doucement sur une surface plane. Sur un ordinateur portable, le pavé tactile peut jouer le même rôle."], "practice": ["Déplacer le pointeur jusqu’à une icône.", "Faire un clic simple sur une icône.", "Faire défiler une page avec la molette."], "questions": ["Que fait généralement un double-clic ?\nRéponse : ........................................................................................................", "À quoi sert le clic droit ?\nRéponse : ........................................................................................................", "Comment faire défiler une page ?\nRéponse : ........................................................................................................"], "challenge": "Avec l’autorisation du maître, ouvre un dossier par double-clic puis reviens à l’écran précédent.", "vocab": "Clic : pression sur un bouton de la souris. Double-clic : deux clics rapides. Molette : fait défiler une page."}, {"title": "Épisode 5 — Allumer et éteindre correctement un ordinateur", "aim": "Démarrer et arrêter un ordinateur sans risquer de perdre son travail.", "dialogue": [{"speaker": "Kévin", "line": "Puis-je débrancher l’ordinateur pour l’éteindre ?"}, {"speaker": "Maître Vivien", "line": "Non ! Il faut utiliser la commande d’arrêt du système."}, {"speaker": "Amina", "line": "Et avant de l’éteindre ?"}, {"speaker": "Maître Vivien", "line": "Enregistre ton travail et ferme les programmes."}], "lesson": ["Pour allumer un ordinateur, vérifie que le matériel est correctement branché, puis appuie une fois sur le bouton Marche/Arrêt et attends le démarrage.", "Pour éteindre, enregistre ton travail, ferme les programmes, ouvre le menu Démarrer ou le menu système, choisis Arrêter et attends l’extinction complète.", "Ne débranche jamais brutalement l’ordinateur pour l’éteindre, sauf consigne d’un adulte en cas de danger.", "Sur certains appareils, les étapes peuvent être différentes : suis les consignes de l’enseignant."], "practice": ["Repérer le bouton Marche/Arrêt sans appuyer sans autorisation.", "Montrer où se trouve la commande Arrêter.", "Simuler les étapes d’enregistrement et d’arrêt."], "questions": ["Que faut-il faire avant d’éteindre l’ordinateur ?\nRéponse : ........................................................................................................", "Quelle commande faut-il choisir ?\nRéponse : ........................................................................................................", "Pourquoi ne faut-il pas couper brutalement l’alimentation ?\nRéponse : ........................................................................................................"], "challenge": "Avec le maître ou un adulte, allume puis éteins correctement l’ordinateur en suivant les étapes.", "vocab": "Démarrer : mettre l’ordinateur en marche. Arrêter : fermer le système correctement."}, {"title": "Épisode 6 — Apprendre à taper au clavier", "aim": "Adopter une bonne posture et saisir un texte simple.", "dialogue": [{"speaker": "Amina", "line": "Je regarde mes doigts quand je tape."}, {"speaker": "Maître Vivien", "line": "Essaie de regarder l’écran. Place tes mains confortablement et tape doucement."}, {"speaker": "Kévin", "line": "Je fais encore des erreurs !"}, {"speaker": "Maître Vivien", "line": "C’est normal. On apprend en s’exerçant et on corrige calmement."}], "lesson": ["Assieds-toi correctement, le dos droit et les pieds posés au sol si possible.", "Place le clavier devant toi et garde les poignets détendus.", "Utilise progressivement les deux mains ; les doigts se répartissent sur les touches selon la méthode enseignée.", "Regarde l’écran autant que possible, tape sans frapper fort et avance à ton rythme.", "Utilise Retour arrière pour corriger une erreur et Entrée pour passer à la ligne."], "practice": ["Taper les lettres de son prénom.", "Écrire : Bonjour, je m’appelle …", "Ajouter une deuxième phrase : J’apprends l’informatique."], "questions": ["Pourquoi faut-il s’asseoir correctement ?\nRéponse : ........................................................................................................", "Quelle touche permet de faire un espace ?\nRéponse : ........................................................................................................", "Quelle touche aide à corriger une faute située avant le curseur ?\nRéponse : ........................................................................................................"], "challenge": "Tape deux phrases sur l’ordinateur : « Je m’appelle … » et « J’aime apprendre l’informatique. »", "vocab": "Curseur : repère qui indique où le texte sera écrit. Saisie : action de taper au clavier."}, {"title": "Épisode 7 — Découvrons les logiciels et leurs utilités", "aim": "Comprendre ce qu’est un logiciel et reconnaître quelques exemples.", "dialogue": [{"speaker": "Kévin", "line": "Maître Vivien, est-ce que Word est un ordinateur ?"}, {"speaker": "Maître Vivien", "line": "Non. Word est un logiciel : c’est un programme que l’on utilise sur l’ordinateur."}, {"speaker": "Amina", "line": "Et les autres logiciels ?"}, {"speaker": "Maître Vivien", "line": "Ils ont des fonctions différentes : écrire, calculer, dessiner ou lire des vidéos."}], "lesson": ["Un logiciel est un programme qui permet de réaliser une tâche sur un appareil numérique.", "Un traitement de texte comme Microsoft Word sert à écrire et mettre en forme des documents.", "Un tableur comme Microsoft Excel sert à organiser des données et faire des calculs.", "Un logiciel de présentation comme PowerPoint sert à créer des diapositives.", "Un logiciel de dessin comme Paint sert à dessiner et colorier ; un navigateur comme Chrome ou Firefox sert à consulter des sites Web ; un lecteur multimédia lit des sons et des vidéos.", "Les noms et logiciels disponibles dépendent de l’ordinateur de l’école."], "practice": ["Associer Word à l’écriture, Excel aux calculs et Paint au dessin.", "Repérer un logiciel installé sur l’ordinateur.", "Expliquer pourquoi on choisit un logiciel selon la tâche."], "questions": ["Qu’est-ce qu’un logiciel ?\nRéponse : ........................................................................................................", "Quel logiciel peut servir à faire un tableau de calcul ?\nRéponse : ........................................................................................................", "Quel type de programme permet de visiter des sites Internet ?\nRéponse : ........................................................................................................"], "challenge": "Choisis un logiciel disponible et explique à un camarade à quoi il sert.", "vocab": "Logiciel : programme qui réalise une tâche. Navigateur : logiciel pour consulter des sites Web."}, {"title": "Épisode 8 — Initiation à Microsoft Word : écrire son premier texte", "aim": "Créer, mettre en forme et enregistrer un court document.", "dialogue": [{"speaker": "Amina", "line": "Maître Vivien, comment écrire une lettre à l’ordinateur ?"}, {"speaker": "Maître Vivien", "line": "Nous allons utiliser un traitement de texte comme Word."}, {"speaker": "Kévin", "line": "Comment garder mon travail ?"}, {"speaker": "Maître Vivien", "line": "Il faut enregistrer le document dans un dossier et lui donner un nom."}], "lesson": ["Ouvre Word depuis le menu des applications ou le raccourci disponible ; selon la version, choisis Nouveau document ou Document vierge.", "Clique dans la page blanche et tape ton texte au clavier.", "Sélectionne un mot ou une phrase pour modifier sa taille, sa police ou sa couleur.", "Les boutons Gras, Italique et Souligné servent à mettre le texte en forme ; utilise-les avec modération.", "Pour enregistrer, ouvre Fichier puis Enregistrer sous ou Enregistrer, choisis un emplacement, donne un nom au document et valide.", "Word peut être remplacé par un autre traitement de texte si l’école n’a pas Microsoft Word."], "practice": ["Ouvrir un document vierge.", "Taper : « J’aime l’informatique. »", "Mettre le titre en gras et enregistrer sous le nom Mon premier texte."], "questions": ["À quoi sert Word ?\nRéponse : ........................................................................................................", "Quel bouton rend un texte plus épais ?\nRéponse : ........................................................................................................", "Pourquoi faut-il enregistrer un document ?\nRéponse : ........................................................................................................"], "challenge": "Crée un document avec ton prénom, le titre « Mon école » et deux phrases sur ta classe, puis enregistre-le.", "vocab": "Document : fichier contenant du texte. Enregistrer : sauvegarder un travail."}, {"title": "Épisode 9 — Initiation à Microsoft Excel : faire des calculs", "aim": "Découvrir les cellules et saisir un petit tableau.", "dialogue": [{"speaker": "Kévin", "line": "Pourquoi la feuille Excel contient-elle des cases ?"}, {"speaker": "Maître Vivien", "line": "Ce sont des cellules, organisées en lignes et en colonnes."}, {"speaker": "Amina", "line": "Peut-on faire une addition ?"}, {"speaker": "Maître Vivien", "line": "Oui. Une formule commence généralement par le signe égal."}], "lesson": ["Excel est un tableur : il permet d’organiser des informations dans des lignes et des colonnes et d’effectuer des calculs.", "Une cellule est une case située à l’intersection d’une colonne et d’une ligne ; elle possède une adresse, par exemple A1.", "Pour saisir une donnée, clique dans une cellule et tape un mot ou un nombre.", "Dans une cellule, une formule commence par =. Exemple : =5+3 donne 8 ; =7-2 donne 5.", "Les signes courants sont + pour additionner, - pour soustraire, * pour multiplier et / pour diviser.", "Enregistre le classeur avec un nom facile à retrouver."], "practice": ["Repérer une ligne, une colonne et une cellule.", "Saisir 5 dans A1 et 3 dans B1.", "Dans C1, saisir =A1+B1 puis appuyer sur Entrée."], "questions": ["Comment appelle-t-on une case dans Excel ?\nRéponse : ........................................................................................................", "Par quel signe commence une formule ?\nRéponse : ........................................................................................................", "Quel signe utilise-t-on pour une multiplication dans une formule Excel ?\nRéponse : ........................................................................................................"], "challenge": "Crée un tableau avec trois objets et leurs prix, puis calcule le total avec une formule simple.", "vocab": "Cellule : case d’un tableur. Ligne : rangée horizontale. Colonne : rangée verticale. Formule : calcul écrit dans une cellule."}, {"title": "Épisode 10 — Internet : ses avantages et ses dangers", "aim": "Utiliser Internet avec prudence et demander de l’aide en cas de doute.", "dialogue": [{"speaker": "Amina", "line": "Internet permet-il d’apprendre de nouvelles choses ?"}, {"speaker": "Maître Vivien", "line": "Oui, on peut rechercher des informations et consulter des ressources éducatives."}, {"speaker": "Kévin", "line": "Puis-je répondre à une personne inconnue ?"}, {"speaker": "Maître Vivien", "line": "Non. Ne partage jamais tes informations personnelles et demande l’aide d’un adulte."}], "lesson": ["Internet est un réseau qui relie des appareils et permet d’échanger des informations.", "Il peut aider à apprendre, communiquer, découvrir des ressources et regarder des contenus éducatifs adaptés.", "Il existe aussi des risques : arnaques, fausses informations, contenus inadaptés, logiciels malveillants et tentatives de vol de données.", "Ne partage pas ton nom complet, ton adresse, ton numéro, tes mots de passe, tes photos ou ta localisation avec des inconnus.", "N’ouvre pas les liens ou pièces jointes suspects. Si un message te met mal à l’aise, arrête et parle à un adulte de confiance.", "Vérifie les informations avec un adulte et plusieurs sources fiables ; respecte les autres en ligne."], "practice": ["Classer des exemples entre usage utile et situation risquée.", "S’entraîner à dire : « Je ne sais pas, je vais demander à mon maître/à un adulte. »", "Repérer un lien ou message qui semble suspect dans un exemple fictif."], "questions": ["Cite deux avantages d’Internet.\nRéponse : ........................................................................................................", "Donne deux risques possibles.\nRéponse : ........................................................................................................", "Que dois-tu faire si un inconnu te demande ton adresse ou ton mot de passe ?\nRéponse : ........................................................................................................"], "challenge": "Avec un adulte, recherche une information éducative sur un animal ou un pays et explique ce que tu as appris, sans partager de données personnelles.", "vocab": "Internet : réseau mondial d’appareils connectés. Donnée personnelle : information qui concerne une personne."}, {"title": "Épisode 11 — Protéger et entretenir son ordinateur", "aim": "Adopter des gestes simples pour protéger le matériel et le garder propre.", "dialogue": [{"speaker": "Kévin", "line": "Puis-je poser mon verre d’eau près du clavier ?"}, {"speaker": "Maître Vivien", "line": "Non, l’eau peut abîmer l’ordinateur. Garde les boissons loin du matériel."}, {"speaker": "Amina", "line": "Comment nettoyer l’écran ?"}, {"speaker": "Maître Vivien", "line": "Demande à un adulte et utilise un chiffon doux adapté, sans vaporiser de liquide directement sur l’appareil."}], "lesson": ["Lave et sèche tes mains avant d’utiliser l’ordinateur ; garde nourriture et boissons à distance.", "Nettoie l’extérieur avec un chiffon doux et sec ; pour l’écran, suis les consignes du fabricant et demande l’aide d’un adulte. Ne pulvérise jamais de liquide directement sur l’appareil.", "Ne bloque pas les ouvertures de ventilation et laisse l’ordinateur respirer pour éviter la surchauffe.", "Protège l’appareil contre les chocs, la poussière, l’humidité et les câbles tirés brusquement.", "Utilise des mots de passe solides et garde-les secrets ; ne les partage pas avec des camarades.", "Un adulte ou le responsable informatique doit gérer les mises à jour, l’antivirus, les sauvegardes et les réparations. N’installe pas de programme sans autorisation."], "practice": ["Ranger le bureau et éloigner les boissons.", "Montrer comment transporter un ordinateur portable à deux mains ou dans une housse.", "Identifier les ouvertures de ventilation sans y introduire d’objet."], "questions": ["Pourquoi faut-il garder les boissons loin de l’ordinateur ?\nRéponse : ........................................................................................................", "Comment nettoyer l’écran sans l’abîmer ?\nRéponse : ........................................................................................................", "Qui doit gérer les mises à jour et les réparations à l’école ?\nRéponse : ........................................................................................................"], "challenge": "Fais une petite affiche avec cinq règles pour prendre soin de l’ordinateur de la classe.", "vocab": "Antivirus : logiciel qui aide à détecter des menaces. Mise à jour : installation d’améliorations ou de corrections."}, {"title": "Épisode 12 — Révision générale : devenons de petits génies !", "aim": "Réviser les connaissances et vérifier les gestes essentiels.", "dialogue": [{"speaker": "Maître Vivien", "line": "Bravo les enfants ! Aujourd’hui, nous allons revoir ce que nous avons appris."}, {"speaker": "Amina", "line": "Nous savons utiliser la souris et le clavier !"}, {"speaker": "Kévin", "line": "Et nous savons aussi protéger l’ordinateur et naviguer prudemment !"}, {"speaker": "Maître Vivien", "line": "Excellent. La pratique et la prudence vous feront progresser."}], "lesson": ["L’ordinateur est un outil qui aide à apprendre, créer et communiquer.", "La souris et le clavier permettent de donner des instructions et de saisir des informations.", "Word sert à rédiger des documents ; Excel sert à organiser des données et effectuer des calculs.", "Internet offre des ressources utiles, mais il faut protéger ses informations et demander l’aide d’un adulte.", "Un ordinateur doit être utilisé proprement, avec soin et arrêté correctement.", "Il faut pratiquer régulièrement, respecter le matériel et aider les autres à apprendre."], "practice": ["Montrer un clic simple et écrire une courte phrase.", "Expliquer comment enregistrer un document.", "Citer deux règles de sécurité sur Internet et deux gestes d’entretien."], "questions": ["À quoi sert Word ?\nRéponse : ........................................................................................................", "Par quel signe commence une formule Excel ?\nRéponse : ........................................................................................................", "Que faut-il faire avant d’éteindre un ordinateur ?\nRéponse : ........................................................................................................", "Que faire si un inconnu demande des informations personnelles ?\nRéponse : ........................................................................................................", "Cite deux gestes pour entretenir un ordinateur.\nRéponse : ........................................................................................................"], "challenge": "Réalise un mini-projet : crée dans Word une page intitulée « Je suis un petit génie de l’informatique », ajoute trois règles de sécurité et enregistre ton document.", "vocab": "Réalise une page dans un traitement de texte intitulée « Je suis un petit génie de l’informatique ». Ajoute ton prénom, trois choses que tu sais faire avec un ordinateur et cinq règles pour bien utiliser Internet et protéger le matériel. Enregistre le document avec ton nom et présente-le à la classe."}];
+let index=0, currentText="", currentMode="all", voices=[];
+const $=id=>document.getElementById(id);
+const synth=window.speechSynthesis;
+function clean(s){return (s||"").replace(/\s+/g," ").trim()}
+function fullText(ep){
+ let out=ep.title+". Objectif : "+ep.aim+". Petite histoire. ";
+ ep.dialogue.forEach(d=>out+=d.speaker+" dit : "+d.line+" ");
+ out+="La leçon à retenir. "+ep.lesson.join(" ")+" Activités pratiques. "+ep.practice.join(" ");
+ out+="Questions de compréhension. "+ep.questions.map((q,i)=>(i+1)+". "+q).join(" ");
+ out+="Défi du jour. "+ep.challenge+" Les mots importants. "+ep.vocab;
+ return clean(out);
+}
+function dialogueText(ep){return clean(ep.dialogue.map(d=>d.speaker+" dit : "+d.line).join(" "))}
+function lessonText(ep){return clean("Objectif de la leçon : "+ep.aim+". "+ep.lesson.join(" ")+" "+ep.practice.join(" ")+" Défi du jour : "+ep.challenge)}
+function populate(){
+ $("episodeSelect").innerHTML=episodes.map((e,i)=>`<option value="${i}">${i+1}. ${e.title.replace(/^Épisode \d+\s*[—-]\s*/,"")}</option>`).join("");
+}
+function render(){
+ const ep=episodes[index]; $("episodeSelect").value=index;
+ $("episodeNumber").textContent=`Épisode ${index+1} sur ${episodes.length}`;
+ $("episodeTitle").textContent=ep.title; $("aim").textContent="Objectif : "+ep.aim;
+ const tabs=[
+  ["dialogue","La petite histoire"],["lesson","Leçon à retenir"],["practice","Activités pratiques"],["questions","Questions"],["challenge","Défi du jour"],["vocab","Mots importants"]
+ ];
+ $("tabs").innerHTML=tabs.map(([k,label])=>`<button data-tab="${k}" class="${k==="dialogue"?"active":""}">${label}</button>`).join("");
+ showTab("dialogue");
+}
+function showTab(tab){
+ const ep=episodes[index];document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+ let el="";
+ if(tab==="dialogue") el=ep.dialogue.map(d=>`<div class="dialogue"><span class="speaker">${esc(d.speaker)}</span>${esc(d.line)}</div>`).join("");
+ if(tab==="lesson") el="<ul>"+ep.lesson.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>";
+ if(tab==="practice") el="<ul>"+ep.practice.map(x=>`<li>${esc(x)}</li>`).join("")+"</ul>";
+ if(tab==="questions") el=ep.questions.map((x,i)=>`<div class="q"><b>${i+1}.</b> ${esc(x)}<br><span style="color:#64748b">Réponse : ........................................</span></div>`).join("");
+ if(tab==="challenge") el=esc(ep.challenge);
+ if(tab==="vocab") el=esc(ep.vocab);
+ $("episodeContent").innerHTML=el;
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fillVoiceSelect(sel, includeDefault){
+ sel.innerHTML="";
+ if(includeDefault){const o=document.createElement("option");o.value="";o.textContent="Même voix générale";sel.appendChild(o);}
+ voices.forEach((v,i)=>{const o=document.createElement("option");o.value=i;o.textContent=v.name+" ("+v.lang+")";sel.appendChild(o)});
+}
+function loadVoices(){
+ voices=synth?synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith("fr")):[];
+ const main=$("voiceSelect"); fillVoiceSelect(main,false);
+ ["teacherVoice","aminaVoice","kevinVoice"].forEach(id=>fillVoiceSelect($(id),true));
+ if(!voices.length){main.innerHTML='<option value="">Voix française non détectée</option>';return;}
+ const preferred=voices.findIndex(v=>/fr[-_]FR/i.test(v.lang));main.value=String(preferred>=0?preferred:0);
+}
+function voiceForSpeaker(name){
+ const id=name==="Amina"?"aminaVoice":name==="Kévin"?"kevinVoice":name.includes("Maître")?"teacherVoice":null;
+ const chosen=id?$(id).value:"";
+ return chosen!==""?voices[parseInt(chosen,10)]:voices[parseInt($("voiceSelect").value,10)];
+}
+function speakDialogue(ep){
+ if(!synth){setStatus("La lecture vocale n’est pas disponible dans ce navigateur.");return;}
+ synth.cancel(); currentMode="dialogue"; currentText=dialogueText(ep);
+ let i=0; const lines=ep.dialogue||[];
+ if(!lines.length){setStatus("Aucun dialogue dans cette leçon.");return;}
+ function next(){
+  if(i>=lines.length){setStatus("Dialogue terminé. Bravo !");return;}
+  const d=lines[i++]; const u=new SpeechSynthesisUtterance(d.line);u.lang="fr-FR";u.rate=parseFloat($("speed").value);
+  const v=voiceForSpeaker(d.speaker);if(v)u.voice=v;
+  u.onstart=()=>setStatus(d.speaker+" parle…");u.onend=next;u.onerror=()=>{setStatus("Erreur de lecture. Vérifie les voix françaises Android.");};
+  synth.speak(u);
+ }
+ next();
+}
+function setStatus(t){$("status").textContent=t}
+function speak(text,mode){
+ if(!synth){setStatus("La lecture vocale n’est pas disponible dans ce navigateur. Essaie Google Chrome sur Android.");return}
+ synth.cancel();currentText=text;currentMode=mode;
+ const utter=new SpeechSynthesisUtterance(text);utter.lang="fr-FR";utter.rate=parseFloat($("speed").value);
+ const v=voices[parseInt($("voiceSelect").value,10)];if(v)utter.voice=v;
+ utter.onstart=()=>setStatus("Lecture en cours… Tu peux mettre en pause ou arrêter.");
+ utter.onend=()=>setStatus("Lecture terminée. Bravo !");
+ utter.onerror=()=>setStatus("La voix n’a pas pu démarrer. Vérifie les voix françaises dans les paramètres Android.");
+ synth.speak(utter);
+}
+$("playBtn").onclick=()=>speak(fullText((episodes.concat(customEpisodes))[index]),"all");
+$("dialogueBtn").onclick=()=>speakDialogue((episodes.concat(customEpisodes))[index]);
+$("lessonBtn").onclick=()=>speak(lessonText((episodes.concat(customEpisodes))[index]),"lesson");
+$("pauseBtn").onclick=()=>{if(!synth)return;if(synth.paused){synth.resume();setStatus("Lecture reprise.");}else if(synth.speaking){synth.pause();setStatus("Lecture en pause.");}};
+$("stopBtn").onclick=()=>{if(synth)synth.cancel();setStatus("Lecture arrêtée.");};
+$("repeatBtn").onclick=()=>speak(currentText||fullText((episodes.concat(customEpisodes))[index]),currentMode);
+$("prevBtn").onclick=()=>{index=Math.max(0,index-1);render();setStatus("Épisode précédent sélectionné.");};
+$("nextBtn").onclick=()=>{index=Math.min(episodes.length+customEpisodes.length-1,index+1);render();setStatus("Épisode suivant sélectionné.");};
+$("episodeSelect").onchange=e=>{if(synth)synth.cancel();index=+e.target.value;render();setStatus("Nouvel épisode sélectionné.");};
+$("tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)};
+$("speed").oninput=e=>$("speedValue").textContent=Number(e.target.value).toFixed(2).replace(".",",")+"×";
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices;}
+populate();render();
+
+// Leçons ajoutées localement par l'enseignant (sur cet appareil uniquement).
+let customEpisodes = [];
+try { customEpisodes = JSON.parse(localStorage.getItem("jirehCustomEpisodes") || "[]"); } catch(e) { customEpisodes = []; }
+function refreshEpisodeList() {
+  $("episodeSelect").innerHTML = episodes.concat(customEpisodes).map((e,i) =>
+    `<option value="${i}">${i+1}. ${e.title.replace(/^Épisode \d+\s*[—-]\s*/,"")}</option>`
+  ).join("");
+}
+const originalPopulate = populate;
+populate = function(){ refreshEpisodeList(); };
+const originalFullText = fullText;
+fullText = function(ep) {
+  if (ep.customText) return ep.title + ". " + ep.customText;
+  return originalFullText(ep);
+};
+const originalDialogueText = dialogueText;
+dialogueText = function(ep) {
+  if (ep.customText) return ep.title + ". " + ep.customText;
+  return originalDialogueText(ep);
+};
+const originalLessonText = lessonText;
+lessonText = function(ep) {
+  if (ep.customText) return ep.title + ". " + ep.customText;
+  return originalLessonText(ep);
+};
+const originalRender = render;
+render = function() {
+  const all = episodes.concat(customEpisodes);
+  index = Math.max(0, Math.min(index, all.length - 1));
+  const ep = all[index];
+  $("episodeSelect").value = index;
+  $("episodeNumber").textContent = `Leçon ${index+1} sur ${all.length}`;
+  $("episodeTitle").textContent = ep.title;
+  $("aim").textContent = ep.customText ? "Leçon ajoutée par l’enseignant." : "Objectif : " + ep.aim;
+  if (ep.customText) {
+    $("tabs").innerHTML = '<button class="active" data-tab="custom">Leçon</button>';
+    $("episodeContent").textContent = ep.customText;
+  } else {
+    originalRender();
+  }
+};
+$("episodeSelect").onchange = e => {
+  if (synth) synth.cancel();
+  index = +e.target.value;
+  render();
+  setStatus("Leçon sélectionnée.");
+};
+$("addLessonBtn").onclick = () => {
+  const title = $("newLessonTitle").value.trim();
+  const body = $("newLessonText").value.trim();
+  if (!title || !body) {
+    $("customStatus").textContent = "Ajoute un titre et le texte de la leçon avant de valider.";
+    return;
+  }
+  customEpisodes.push({
+    title: title,
+    aim: "Leçon personnelle",
+    dialogue: [],
+    lesson: [],
+    practice: [],
+    questions: [],
+    challenge: "",
+    vocab: "",
+    customText: body
+  });
+  localStorage.setItem("jirehCustomEpisodes", JSON.stringify(customEpisodes));
+  refreshEpisodeList();
+  index = episodes.length + customEpisodes.length - 1;
+  render();
+  $("newLessonTitle").value = "";
+  $("newLessonText").value = "";
+  $("customStatus").textContent = "Leçon ajoutée et enregistrée sur cet appareil.";
+};
+$("removeCustomBtn").onclick = () => {
+  if (index < episodes.length || !customEpisodes.length) {
+    $("customStatus").textContent = "Sélectionne d’abord une leçon personnelle à supprimer.";
+    return;
+  }
+  customEpisodes.splice(index - episodes.length, 1);
+  localStorage.setItem("jirehCustomEpisodes", JSON.stringify(customEpisodes));
+  index = 0;
+  refreshEpisodeList();
+  render();
+  $("customStatus").textContent = "La leçon personnelle sélectionnée a été supprimée.";
+};
+
+</script>
+<script>if ("serviceWorker" in navigator && location.protocol.startsWith("http")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+</body></html>
